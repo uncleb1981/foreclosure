@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AR County Auctions - Foreclosure Tracker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 60px 40px;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        header p {
+            font-size: 1.2em;
+            opacity: 0.95;
+        }
+
+        .content {
+            padding: 60px 40px;
+        }
+
+        section {
+            margin-bottom: 50px;
+        }
+
+        section h2 {
+            color: #667eea;
+            font-size: 1.8em;
+            margin-bottom: 20px;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .feature-card {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+            transition: transform 0.3s ease;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.1);
+        }
+
+        .feature-card h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+
+        .feature-card p {
+            color: #666;
+            font-size: 0.95em;
+        }
+
+        .scrapers {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+
+        .scraper-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .scraper-item {
+            background: white;
+            padding: 20px;
+            border-radius: 6px;
+            border: 2px solid #e0e0e0;
+            transition: border-color 0.3s ease;
+        }
+
+        .scraper-item:hover {
+            border-color: #667eea;
+        }
+
+        .scraper-item h4 {
+            color: #333;
+            margin-bottom: 8px;
+            font-size: 1.05em;
+        }
+
+        .scraper-item p {
+            color: #666;
+            font-size: 0.9em;
+            margin-bottom: 10px;
+        }
+
+        .scraper-item .source {
+            color: #667eea;
+            font-size: 0.85em;
+            font-family: 'Courier New', monospace;
+            word-break: break-all;
+        }
+
+        .badge {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.8em;
+            margin-right: 8px;
+            margin-bottom: 8px;
+        }
+
+        .badge.new {
+            background: #10b981;
+        }
+
+        .setup {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+
+        .setup h3 {
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .setup ol {
+            margin-left: 20px;
+            color: #666;
+        }
+
+        .setup li {
+            margin-bottom: 10px;
+            line-height: 1.6;
+        }
+
+        code {
+            background: #333;
+            color: #0f0;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+        }
+
+        .codeblock {
+            background: #333;
+            color: #0f0;
+            padding: 15px;
+            border-radius: 6px;
+            overflow-x: auto;
+            margin: 10px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            line-height: 1.5;
+        }
+
+        .targets {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .target-county {
+            background: white;
+            padding: 15px;
+            border-radius: 6px;
+            text-align: center;
+            border: 2px solid #e0e0e0;
+            font-weight: 500;
+            color: #333;
+        }
+
+        footer {
+            background: #f8f9fa;
+            padding: 30px 40px;
+            text-align: center;
+            color: #666;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        footer p {
+            margin-bottom: 10px;
+        }
+
+        .links {
+            margin-top: 15px;
+        }
+
+        .links a {
+            display: inline-block;
+            margin: 0 10px;
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s ease;
+        }
+
+        .links a:hover {
+            color: #764ba2;
+        }
+
+        .button {
+            display: inline-block;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 30px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: 500;
+            margin-top: 20px;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .highlight {
+            background: #fff3cd;
+            padding: 2px 6px;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🏠 AR County Auctions</h1>
+            <p>Real-time foreclosure and auction listing tracker for Arkansas</p>
+        </header>
+
+        <div class="content">
+            <!-- Overview -->
+            <section>
+                <h2>📋 Overview</h2>
+                <p>
+                    AR County Auctions is a comprehensive foreclosure tracking application that aggregates real-time auction
+                    listings from multiple sources across Arkansas. It focuses on four target counties near Bentonville:
+                    <strong>Benton, Washington, Crawford, and Sebastian</strong>.
+                </p>
+                <p style="margin-top: 15px;">
+                    The application uses a modular scraper architecture to collect data from diverse sources including
+                    legal notice publications, classifieds platforms, and specialized foreclosure listing services.
+                </p>
+            </section>
+
+            <!-- Key Features -->
+            <section>
+                <h2>✨ Key Features</h2>
+                <div class="features">
+                    <div class="feature-card">
+                        <h3>Multi-Source Aggregation</h3>
+                        <p>Combines data from 6+ foreclosure data sources into a unified interface.</p>
+                    </div>
+                    <div class="feature-card">
+                        <h3>Real-Time Updates</h3>
+                        <p>Automatically refreshes every hour to capture the latest auction listings and changes.</p>
+                    </div>
+                    <div class="feature-card">
+                        <h3>County Filtering</h3>
+                        <p>Filter and view listings by specific Arkansas counties with detailed courthouse information.</p>
+                    </div>
+                    <div class="feature-card">
+                        <h3>Geocoding</h3>
+                        <p>Properties are geocoded and filtered by distance from Bentonville (≤200 miles).</p>
+                    </div>
+                    <div class="feature-card">
+                        <h3>Auction Details</h3>
+                        <p>View complete auction information including date, time, location, and property address.</p>
+                    </div>
+                    <div class="feature-card">
+                        <h3>Source Attribution</h3>
+                        <p>Every listing shows its original source with direct links to full notices where available.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Scrapers -->
+            <section>
+                <h2>🔧 Data Sources</h2>
+                <p>The application includes specialized scrapers for each major foreclosure listing source:</p>
+                <div class="scrapers">
+                    <div class="scraper-list">
+                        <div class="scraper-item">
+                            <h4>Hubzu Auctions</h4>
+                            <p>REO and foreclosure auctions from Hubzu marketplace</p>
+                            <span class="source">hubzu.com</span>
+                        </div>
+                        <div class="scraper-item">
+                            <h4>AR Legal Notices</h4>
+                            <p>Foreclosure notices from Arkansas legal notice publications</p>
+                            <span class="source">ar-legal-notices.com</span>
+                        </div>
+                        <div class="scraper-item">
+                            <h4>Trustee Sales Online</h4>
+                            <p>Trustee sale listings for Arkansas properties</p>
+                            <span class="source">trustee-foreclosuresalesonline.com</span>
+                        </div>
+                        <div class="scraper-item">
+                            <h4>NW Posting Services</h4>
+                            <p>Legal and foreclosure notices from NW Posting Services</p>
+                            <span class="source">nwpostingservices.com</span>
+                        </div>
+                        <div class="scraper-item">
+                            <h4>Arkansas Online Classifieds</h4>
+                            <p>Foreclosure listings from Arkansas Democrat-Gazette classifieds</p>
+                            <span class="source">classifieds.arkansasonline.com</span>
+                        </div>
+                        <div class="scraper-item">
+                            <h4>Arkansas Public Notices</h4>
+                            <p>Foreclosure notices aggregated by Arkansas Press Association</p>
+                            <span class="source">arkansaspublicnotices.com</span>
+                        </div>
+                        <div class="scraper-item">
+                            <h4>Fort Smith Times Record <span class="badge new">NEW</span></h4>
+                            <p>Times Record classifieds for Crawford & Sebastian counties</p>
+                            <span class="source">classifieds.gannettclassifieds.com (FTS)</span>
+                        </div>
+                        <div class="scraper-item">
+                            <h4>AR Foreclosure Notice</h4>
+                            <p>Specialized foreclosure notice listings for Arkansas</p>
+                            <span class="source">arforeclosurenotice.com</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Target Counties -->
+            <section>
+                <h2>📍 Target Coverage Area</h2>
+                <p>The application focuses on four counties in northwest Arkansas:</p>
+                <div class="targets">
+                    <div class="target-county">🏛️ Benton County</div>
+                    <div class="target-county">🏛️ Washington County</div>
+                    <div class="target-county">🏛️ Crawford County</div>
+                    <div class="target-county">🏛️ Sebastian County</div>
+                </div>
+            </section>
+
+            <!-- Getting Started -->
+            <section>
+                <h2>🚀 Getting Started</h2>
+                <div class="setup">
+                    <h3>Requirements</h3>
+                    <ul style="margin-left: 20px; color: #666;">
+                        <li>Python 3.9+</li>
+                        <li>Flask</li>
+                        <li>SQLite3</li>
+                        <li>BeautifulSoup4</li>
+                        <li>Requests</li>
+                    </ul>
+
+                    <h3 style="margin-top: 20px;">Installation</h3>
+                    <div class="codeblock">
+$ git clone https://github.com/yourusername/foreclosure-tracker.git
+$ cd foreclosure-tracker
+$ pip install -r requirements.txt
+                    </div>
+
+                    <h3>Running the Application</h3>
+                    <div class="codeblock">
+$ python app.py
+                    </div>
+                    <p style="color: #666; margin-top: 10px;">The application will start on <code>http://localhost:8011</code></p>
+
+                    <h3 style="margin-top: 20px;">Manual Refresh</h3>
+                    <div class="codeblock">
+$ python -c "from refresh import run_refresh; run_refresh()"
+                    </div>
+                </div>
+            </section>
+
+            <!-- Architecture -->
+            <section>
+                <h2>🏗️ Architecture</h2>
+                <p>The application uses a modular, extensible architecture:</p>
+                <ul style="margin-left: 20px; color: #666; line-height: 1.8;">
+                    <li><strong>Scrapers Module:</strong> Individual scraper classes for each data source, inheriting from BaseScraper</li>
+                    <li><strong>Database Layer:</strong> SQLite with automatic deduplication and property upserts</li>
+                    <li><strong>Geocoding:</strong> Address geocoding with distance filtering from Bentonville</li>
+                    <li><strong>Web Interface:</strong> Flask-based responsive dashboard with real-time filtering</li>
+                    <li><strong>Refresh Pipeline:</strong> Automated scheduled refresh with error logging</li>
+                </ul>
+            </section>
+
+            <!-- Project Stats -->
+            <section style="background: #f8f9fa; padding: 30px; border-radius: 8px;">
+                <h2 style="margin-top: 0;">📊 Current Coverage</h2>
+                <div class="targets">
+                    <div class="target-county">
+                        <div style="font-size: 2em; font-weight: 700; color: #667eea;">8</div>
+                        <div>Active Data Sources</div>
+                    </div>
+                    <div class="target-county">
+                        <div style="font-size: 2em; font-weight: 700; color: #667eea;">4</div>
+                        <div>Target Counties</div>
+                    </div>
+                    <div class="target-county">
+                        <div style="font-size: 2em; font-weight: 700; color: #667eea;">60</div>
+                        <div>Day Lookhead</div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <footer>
+            <p><strong>AR County Auctions</strong> - Real-time foreclosure tracking for northwest Arkansas</p>
+            <p style="font-size: 0.9em;">Last updated: April 2026</p>
+            <div class="links">
+                <a href="#github">GitHub Repository</a>
+                <a href="#issues">Report Issues</a>
+                <a href="#contributing">Contributing</a>
+            </div>
+        </footer>
+    </div>
+</body>
+</html>
